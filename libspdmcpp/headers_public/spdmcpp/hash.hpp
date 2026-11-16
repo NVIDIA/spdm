@@ -172,7 +172,9 @@ class HashClass
         {
             return *this;
         }
+        mbedtls_md_free(&Ctx);
         mbedtls_md_init(&Ctx);
+        algorithm = other.algorithm;
         // TODO failure possible?
         mbedtls_md_setup(&Ctx, other.getInfo(), 0);
         // TODO failure possible?
