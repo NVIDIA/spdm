@@ -140,6 +140,10 @@ struct PacketVersionResponseVar
     }
 
     {
+        if (p.VersionNumberEntries.size() > std::numeric_limits<uint8_t>::max())
+        {
+            return RetStat::ERROR_UNKNOWN;
+        }
         uint8_t size = p.VersionNumberEntries.size();
         packetEncodeBasic(size, buf, off);
     }
