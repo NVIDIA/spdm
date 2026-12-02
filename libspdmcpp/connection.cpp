@@ -1307,6 +1307,10 @@ RetStat ConnectionClass::handleRecv(EventReceiveClass& event)
                 retryPktCount = 0;
                 stateEnabled = true;
                 WaitingForResponse = RequestResponseEnum::INVALID;
+                if (!transport)
+                {
+                    return RetStat::ERROR_UNKNOWN;
+                }
                 return tryGetVersion();
             }
             else if (retryGetVersionCount == maxGetVersionRetries + 1)

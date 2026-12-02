@@ -87,7 +87,7 @@ const std::vector<uint8_t>& PredefinedResponses::getResponse(uint8_t msgType,
     auto itr1 = responses.lower_bound(msgType);
     auto itr2 = responses.upper_bound(msgType);
 
-    if (itr1 == std::end(responses) && std::distance(itr1, itr2) < index)
+    if (itr1 == std::end(responses) || std::distance(itr1, itr2) <= index)
     {
         return empty;
     }
