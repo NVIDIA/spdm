@@ -26,3 +26,6 @@
 #mesondefine MCTP_IN_KERNEL
 
 #mesondefine CSM_SERVICE_ENABLED
+
+//NOLINTNEXTLINE cppcoreguidelines-macro-usage
+#mesondefine REFRESH_EVENTLOG

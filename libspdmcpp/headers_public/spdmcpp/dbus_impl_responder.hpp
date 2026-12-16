@@ -213,6 +213,10 @@ class Responder :
     void syncSlotsInfo();
 
     virtual void handleError(spdmcpp::RetStat rs);
+#ifdef REFRESH_EVENTLOG
+    /** @brief Create ResourceEvent.1.1.ResourceStateChanged for Refresh. */
+    void logRefreshEvent();
+#endif
     virtual spdmcpp::RetStat handleEventForRefresh(spdmcpp::EventClass& event);
 #if FETCH_SERIALNUMBER_FROM_RESPONDER != 0
     spdmcpp::RetStat handleEventForSerialNumber(spdmcpp::EventClass& event);

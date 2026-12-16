@@ -58,6 +58,7 @@ conf_data.set(
     get_option('fetch_serialnumber_from_responder'),
 )
 conf_data.set('CSM_SERVICE_ENABLED', get_option('csm_service_enabled').enabled())
+conf_data.set('REFRESH_EVENTLOG', get_option('refresh_eventlog').enabled())
 conf_data.set(
     'DISCOVERY_ONLY_FROM_MCTP_CONTROL',
     get_option('discovery_only_from_mctp_control').enabled(),

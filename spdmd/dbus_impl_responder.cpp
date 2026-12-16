@@ -21,7 +21,7 @@
 #include <spdmcpp/dbus_impl_responder.hpp>
 
 #include <chrono>
-#include <iostream>
+#include <map>
 
 using namespace sdbusplus::xyz::openbmc_project::Common::Error;
 using namespace spdmcpp;
@@ -270,6 +270,39 @@ void Responder::syncSlotsInfo()
     updateLastUpdateTime();
 }
 
+#ifdef REFRESH_EVENTLOG
+void Responder::logRefreshEvent()
+{
+    // ResourceStateChanged exists from ResourceEvent 1.1.0; this BMC
+    // serves 1.3.0.
+    constexpr auto messageId = "ResourceEvent.1.1.ResourceStateChanged";
+    std::string resource = inventoryPath.filename();
+    if (resource.empty())
+    {
+        resource = "EID" + std::to_string(eid);
+    }
+    std::map<std::string, std::string> addData;
+    addData["REDFISH_MESSAGE_ID"] = messageId;
+    // Registry args: %1 resource name, %2 state (two strings).
+    addData["REDFISH_MESSAGE_ARGS"] = resource + ",SPDM Refresh";
+    // Pass the Redfish URI so the EventLog entry links to the responder.
+    addData["REDFISH_ORIGIN_OF_CONDITION"] =
+        "/redfish/v1/ComponentIntegrity/" + resource;
+    bus.async_method_call(
+        [&lg = getLog()](boost::system::error_code ec) {
+            if (ec)
+            {
+                lg.iprint("ERROR CREATING EVENTLOG ");
+                lg.iprintln(ec.message());
+            }
+        },
+        "xyz.openbmc_project.Logging", "/xyz/openbmc_project/logging",
+        "xyz.openbmc_project.Logging.Create", "Create", std::string(messageId),
+        std::string("xyz.openbmc_project.Logging.Entry.Level.Informational"),
+        addData);
+}
+#endif
+
 void Responder::handleError(spdmcpp::RetStat rs)
 {
     connection.clearWaitingForResponse();
@@ -463,6 +496,9 @@ void Responder::refresh(uint8_t slotIndex, std::vector<uint8_t> nonc,
     slot(slotIndex);
 
     updateLastUpdateTime();
+#ifdef REFRESH_EVENTLOG
+    logRefreshEvent();
+#endif
 
     if (sessionId)
     {
