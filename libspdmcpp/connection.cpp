@@ -1322,6 +1322,10 @@ RetStat ConnectionClass::handleRecv(EventReceiveClass& event)
                 Log.println(m_eid);
                 stateEnabled = false;
                 WaitingForResponse = RequestResponseEnum::INVALID;
+                if (!transport)
+                {
+                    return RetStat::ERROR_UNKNOWN;
+                }
                 return tryGetVersion();
             }
             else
